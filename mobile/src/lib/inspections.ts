@@ -1,0 +1,36 @@
+export const INSPECTION_TYPES = ['Daily', 'Weekly', 'After an incident'];
+export const PROBLEMS = ['Traffic management', 'Pedestrian routes', 'Hoarding', 'Waste storage', 'Fire safety', 'PPE'];
+
+export type SiteInspection = {
+  id: number;
+  site_name: string;
+  inspection_date: string; // YYYY-MM-DD
+  inspection_type: string;
+  workers_on_site: number;
+  problems: string[];
+  safe_to_work: boolean;
+  notes: string | null;
+  signature_strokes: string[];
+  // Both links stop working after 30 minutes. Loading the list again gives new ones.
+  signature_url: string;
+  pdf_url: string;
+};
+
+// Laravel wraps API resources in "data".
+export type One = { data: SiteInspection };
+export type Many = { data: SiteInspection[] };
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+export function toIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function fromIsoDate(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+export function showDate(value: string): string {
+  return fromIsoDate(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}

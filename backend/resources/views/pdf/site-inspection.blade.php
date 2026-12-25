@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Site safety inspection {{ $inspection->id }}</title>
+    <style>
+        @page { margin: 48px; }
+        body { font-family: "DejaVu Sans", sans-serif; font-size: 12px; color: #111827; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        .sub { color: #4B5563; margin: 0 0 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid #D1D5DB; }
+        th { width: 34%; font-weight: bold; }
+        .yes { color: #166534; font-weight: bold; }
+        .no { color: #B91C1C; font-weight: bold; }
+        .signature { margin-top: 28px; page-break-inside: avoid; }
+        .signature img { width: 300px; border: 1px solid #D1D5DB; }
+    </style>
+</head>
+<body>
+    <h1>Site safety inspection</h1>
+    <p class="sub">LLS Logistics demo &middot; Inspection no. {{ $inspection->id }}</p>
+
+    <table>
+        <tr><th>Site name</th><td>{{ $inspection->site_name }}</td></tr>
+        <tr><th>Date</th><td>{{ $inspection->inspection_date->format('d M Y') }}</td></tr>
+        <tr><th>Type of inspection</th><td>{{ $inspection->inspection_type }}</td></tr>
+        <tr><th>Workers on site</th><td>{{ number_format($inspection->workers_on_site) }}</td></tr>
+        <tr><th>Problems found</th><td>{{ $inspection->problems ? implode(', ', $inspection->problems) : 'None' }}</td></tr>
+        <tr>
+            <th>Safe to work</th>
+            <td class="{{ $inspection->safe_to_work ? 'yes' : 'no' }}">{{ $inspection->safe_to_work ? 'Yes' : 'No' }}</td>
+        </tr>
+        <tr><th>Notes</th><td>{!! $inspection->notes ? nl2br(e($inspection->notes)) : 'None' !!}</td></tr>
+    </table>
+
+    <div class="signature">
+        <p><strong>Signed by {{ $inspection->user->name }}</strong></p>
+        <img src="data:image/png;base64,{{ $signature }}" alt="Signature">
+    </div>
+</body>
+</html>
