@@ -9,7 +9,8 @@ function Navigator() {
   if (!ready) return null;
 
   return (
-    <Stack>
+    // On iOS 26 the header is see-through by default and the screen starts underneath it.
+    <Stack screenOptions={{ headerTransparent: false }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
         <Stack.Screen name="inspections/form" options={{ title: 'Site inspection' }} />
