@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'site_name', 'inspection_date', 'inspection_type', 'workers_on_site', 'problems',
+    'site_name', 'inspector_name', 'inspection_date', 'inspection_type', 'workers_on_site', 'problems',
     'safe_to_work', 'notes', 'inspection_time', 'weather', 'manager_email', 'contact_phone',
     'condition_rating', 'signature_file', 'signature_strokes',
 ])]

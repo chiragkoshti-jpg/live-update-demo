@@ -40,6 +40,7 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
   const { busy, error, fields, submit } = useSubmit();
   const pad = useRef<SignaturePadHandle>(null);
   const [siteName, setSiteName] = useState(inspection?.site_name ?? '');
+  const [inspectorName, setInspectorName] = useState(inspection?.inspector_name ?? '');
   const [date, setDate] = useState(inspection?.inspection_date ?? toIsoDate(new Date()));
   const [time, setTime] = useState(inspection?.inspection_time ?? toTime(new Date()));
   const [type, setType] = useState(inspection?.inspection_type ?? INSPECTION_TYPES[0]);
@@ -64,6 +65,7 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
         method: inspection ? 'PUT' : 'POST',
         body: {
           site_name: siteName.trim(),
+          inspector_name: inspectorName.trim(),
           inspection_date: date,
           inspection_time: time,
           inspection_type: type,
@@ -86,6 +88,7 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
   return (
     <Card>
       <Field label="Site name" value={siteName} onChangeText={setSiteName} error={fields.site_name} placeholder="Victoria Street" autoCapitalize="words" maxLength={100} />
+      <Field label="Inspector name" value={inspectorName} onChangeText={setInspectorName} error={fields.inspector_name} placeholder="Asha Khan" autoCapitalize="words" autoCorrect={false} maxLength={100} />
       <DateField label="Date of inspection" value={date} onChange={setDate} error={fields.inspection_date} />
       <TimeField label="Time of inspection" value={time} onChange={setTime} error={fields.inspection_time} />
       <RadioField label="Type of inspection" options={INSPECTION_TYPES} value={type} onChange={setType} error={fields.inspection_type} />

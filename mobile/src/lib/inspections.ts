@@ -7,7 +7,8 @@ export type SiteInspection = {
   site_name: string;
   inspection_date: string; // YYYY-MM-DD
   inspection_type: string;
-  // These five are null for inspections saved before the fields were added.
+  // These six are null for inspections saved before the fields were added.
+  inspector_name: string | null;
   inspection_time: string | null; // HH:MM
   weather: string | null;
   manager_email: string | null;

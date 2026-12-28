@@ -22,6 +22,7 @@ class SiteInspectionRequest extends FormRequest
 
         return [
             'site_name' => ['required', 'string', 'max:100'],
+            'inspector_name' => ['required', 'string', 'max:100'],
             // "tomorrow" allows for phones in a time zone ahead of the server.
             'inspection_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:tomorrow'],
             'inspection_time' => ['required', 'date_format:H:i'],

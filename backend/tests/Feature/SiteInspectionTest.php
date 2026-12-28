@@ -26,7 +26,7 @@ class SiteInspectionTest extends TestCase
     private function form(array $changes = []): array
     {
         return [
-            'site_name' => 'Victoria Street', 'inspection_date' => now()->toDateString(), 'inspection_type' => 'Daily',
+            'site_name' => 'Victoria Street', 'inspector_name' => 'Asha Khan', 'inspection_date' => now()->toDateString(), 'inspection_type' => 'Daily',
             'workers_on_site' => 24, 'problems' => ['Hoarding', 'Waste storage'], 'safe_to_work' => true, 'notes' => null,
             'inspection_time' => '09:30', 'weather' => 'Rain', 'manager_email' => 'manager@example.com',
             'contact_phone' => '+44 20 7946 0000', 'condition_rating' => 4,
@@ -58,6 +58,7 @@ class SiteInspectionTest extends TestCase
 
         $this->assertSame($this->png(), $this->get($inspection['signature_url'])->assertOk()->streamedContent());
         $this->assertSame('Rain', $inspection['weather']);
+        $this->assertSame('Asha Khan', $inspection['inspector_name']);
         $file = Str::after($inspection['pdf_url'], url('pdfs').'/');
         $this->assertStringStartsWith('%PDF', Storage::disk('pdfs')->get($file));
     }
@@ -131,7 +132,7 @@ class SiteInspectionTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
 
         $this->postJson('/api/site-inspections', [])->assertUnprocessable()->assertJsonValidationErrors([
-            'site_name', 'inspection_date', 'inspection_type', 'workers_on_site', 'problems', 'safe_to_work', 'signature', 'signature_strokes',
+            'site_name', 'inspector_name', 'inspection_date', 'inspection_type', 'workers_on_site', 'problems', 'safe_to_work', 'signature', 'signature_strokes',
         ]);
         $this->postJson('/api/site-inspections', $this->form([
             'inspection_type' => 'Other', 'inspection_time' => '25:00', 'weather' => 'Hot', 'manager_email' => 'no',

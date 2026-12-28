@@ -70,6 +70,7 @@ export default function Inspections() {
             {showDate(item.inspection_date)}
             {item.inspection_time ? ` at ${item.inspection_time}` : ''}, {item.inspection_type.toLowerCase()}
           </Body>
+          {item.inspector_name ? <Body>Inspector: {item.inspector_name}</Body> : null}
           {item.weather ? <Body>Weather: {item.weather.toLowerCase()}</Body> : null}
           {item.condition_rating ? <Body>Site condition: {item.condition_rating} out of 5</Body> : null}
           <Body>Problems: {item.problems.length ? item.problems.join(', ') : 'none'}</Body>

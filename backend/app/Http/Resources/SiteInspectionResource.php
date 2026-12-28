@@ -18,6 +18,7 @@ class SiteInspectionResource extends JsonResource
         return [
             'id' => $this->id,
             'site_name' => $this->site_name,
+            'inspector_name' => $this->inspector_name,
             'inspection_date' => $this->inspection_date->toDateString(),
             'inspection_time' => $this->inspection_time,
             'inspection_type' => $this->inspection_type,

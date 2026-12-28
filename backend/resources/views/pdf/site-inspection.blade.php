@@ -23,6 +23,7 @@
 
     <table>
         <tr><th>Site name</th><td>{{ $inspection->site_name }}</td></tr>
+        <tr><th>Inspector name</th><td>{{ $inspection->inspector_name ?? 'Not recorded' }}</td></tr>
         <tr><th>Date and time</th><td>{{ $inspection->inspection_date->format('d M Y') }}{{ $inspection->inspection_time ? ', '.$inspection->inspection_time : '' }}</td></tr>
         <tr><th>Type of inspection</th><td>{{ $inspection->inspection_type }}</td></tr>
         <tr><th>Weather</th><td>{{ $inspection->weather ?? 'Not recorded' }}</td></tr>
