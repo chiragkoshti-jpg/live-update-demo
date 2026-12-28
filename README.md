@@ -3,7 +3,7 @@
 A small app to answer one question: after a release build is installed, can we ship a fix without a new build?
 
 - `backend/` is a Laravel API with sign up, login, dashboard and profile update. It uses SQLite, so there is no database server to set up.
-- `mobile/` is a React Native app made with Expo. It has the same four features and an "App update" card.
+- `mobile/` is a React Native app made with Expo. It has the same four features, and a sidebar with the app version and updates.
 
 Both also have **site safety inspections**, modelled on the forms in the LLS Logistics app: list, create, edit and delete, with a signature pad and a PDF for each inspection. See section 5.
 
@@ -78,22 +78,22 @@ Expo builds it on their servers, so you do not need Android Studio. Answer yes w
 
 `production-apk` uses the same settings and update channel as `production`. The only difference is the file type: an APK installs directly, while the Play Store wants the AAB file that `production` makes.
 
-Open the app, tap **Create an account**, type the server address from step 1, and sign up. The dashboard shows a blue "Version A" banner, and the update card says it is running the code that came with the installed build.
+Open the app, tap **Create an account**, type the server address from step 1, and sign up. The dashboard opens. Tap the menu button at the top left to see the sidebar, which has the app version and a **Check for updates** button.
 
 ## 4. Ship a change without a new build
 
-1. Edit `mobile/src/release.ts`: set the label to `Version B` and the color to `#15803D`.
+1. Make a change you can see. For example, in `mobile/src/app/(drawer)/_layout.tsx` change `'Dashboard'` to `'Home'`.
 2. Publish it from the `mobile` folder:
 
    ```
-   npx eas-cli@latest update --channel production --environment production --platform android --message "Version B"
+   npx eas-cli@latest update --channel production --environment production --platform android --message "Rename the dashboard"
    ```
 
-3. In the app, tap **Update now**. The app restarts with a green "Version B" banner.
+3. In the app, open the sidebar and tap **Check for updates**. The app restarts and the title says "Home".
 
 `eas update` sends the code on your PC, not the code on GitHub. Commit and push the change as well, so the repository matches what users have.
 
-To see what happens when the user does nothing, publish a Version C. Fully close and open the app: it still shows B while it downloads C. Close and open it again: it shows C.
+To see what happens when the user does nothing, publish another change. Fully close and open the app: it still shows the old version while it downloads the new one, and then the menu button gets a red dot. Close and open it again: it shows the new version.
 
 To undo an update, run `npx eas-cli@latest update:rollback`.
 
@@ -101,12 +101,12 @@ To undo an update, run `npx eas-cli@latest update:rollback`.
 
 Version 1.1.0 adds native parts: the signature pad, the date picker and the PDF viewer. An installed 1.0.0 app cannot get them through `eas update`, so make a new build with the command in step 3 and install it over the old app. After that, changes to these screens can go out with `eas update` again.
 
-In the app, open **Site inspections** from the dashboard.
+In the app, open **Site inspections** from the dashboard or the sidebar.
 
 | What | Where |
 |---|---|
 | Form fields and signature pad | `mobile/src/app/inspections/form.tsx`, `mobile/src/components/signature-pad.tsx` |
-| List with the View PDF button | `mobile/src/app/inspections/index.tsx` |
+| List with the View PDF button | `mobile/src/app/(drawer)/inspections.tsx` |
 | PDF viewer | `mobile/src/components/pdf-viewer.tsx` |
 | API | `backend/app/Http/Controllers/Api/SiteInspectionController.php` |
 | PDF layout | `backend/resources/views/pdf/site-inspection.blade.php` |

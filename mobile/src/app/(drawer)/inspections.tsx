@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { useAuth } from '../../lib/auth';
 import { showDate } from '../../lib/inspections';
 import type { Many, SiteInspection } from '../../lib/inspections';
 import { confirmDelete } from '../../lib/confirm';
+import { useLoadOnFocus } from '../../lib/use-load-on-focus';
 
 export default function Inspections() {
   const { call } = useAuth();
@@ -25,12 +26,7 @@ export default function Inspections() {
     }
   }, [call]);
 
-  // Runs when the screen opens and again when the user comes back from the form.
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
+  useLoadOnFocus(load);
 
   async function refresh() {
     setRefreshing(true);

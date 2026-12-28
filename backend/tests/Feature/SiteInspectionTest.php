@@ -100,6 +100,32 @@ class SiteInspectionTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('errors.signature.0', 'Please sign before saving.');
     }
 
+    public function test_the_dashboard_sums_up_the_users_own_inspections(): void
+    {
+        $this->travelTo('2026-12-30 10:00:00');
+        Sanctum::actingAs(User::factory()->create());
+        $this->postJson('/api/site-inspections', $this->form())->assertCreated();
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->getJson('/api/dashboard')->assertOk()
+            ->assertJsonPath('summary', ['total' => 0, 'this_week' => 0, 'not_safe' => 0, 'average_rating' => null])
+            ->assertJsonPath('recent', []);
+
+        $forms = [
+            ['inspection_date' => '2026-12-27', 'site_name' => 'Last week', 'condition_rating' => 5],
+            ['inspection_date' => '2026-12-28', 'site_name' => 'Monday', 'condition_rating' => 2],
+            ['inspection_date' => '2026-12-30', 'site_name' => 'Today', 'safe_to_work' => false, 'notes' => 'Loose panel'],
+            ['inspection_date' => '2026-12-01', 'site_name' => 'Oldest'],
+        ];
+        foreach ($forms as $form) {
+            $this->postJson('/api/site-inspections', $this->form($form))->assertCreated();
+        }
+
+        $dashboard = $this->getJson('/api/dashboard')->assertOk()
+            ->assertJsonPath('summary', ['total' => 4, 'this_week' => 2, 'not_safe' => 1, 'average_rating' => 3.8]);
+        $this->assertSame(['Today', 'Monday', 'Last week'], $dashboard->json('recent.*.site_name'));
+    }
+
     public function test_bad_input_is_rejected(): void
     {
         Sanctum::actingAs(User::factory()->create());

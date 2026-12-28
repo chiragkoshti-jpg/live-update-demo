@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
-import { Button, Card, Field, Message, Screen } from '../components/ui';
-import type { Dashboard } from '../lib/api';
-import { useAuth } from '../lib/auth';
-import { useSubmit } from '../lib/use-submit';
+import { Button, Card, Field, Message, Screen } from '../../components/ui';
+import type { Dashboard } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { useLoadOnFocus } from '../../lib/use-load-on-focus';
+import { useSubmit } from '../../lib/use-submit';
 
 export default function Profile() {
   const { call, updateProfile } = useAuth();
@@ -18,7 +19,9 @@ export default function Profile() {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoadError('');
+    setSaved(false);
     call<Dashboard>('/dashboard')
       .then(({ user }) => {
         setName(user.name);
@@ -27,6 +30,8 @@ export default function Profile() {
       })
       .catch((cause: Error) => setLoadError(cause.message));
   }, [call]);
+
+  useLoadOnFocus(load);
 
   async function save() {
     setSaved(false);

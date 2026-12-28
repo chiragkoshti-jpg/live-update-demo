@@ -20,8 +20,9 @@ type Auth = {
   register: (form: RegisterForm) => Promise<void>;
   logout: () => Promise<void>;
   call: <T>(path: string, options?: RequestOptions) => Promise<T>;
-  // Goes up after each saved profile, so screens showing the user know to reload.
-  profileVersion: number;
+  // Null after a restart, until the dashboard has loaded.
+  user: User | null;
+  setUser: (user: User) => void;
   updateProfile: (form: ProfileForm) => Promise<User>;
 };
 
@@ -39,7 +40,7 @@ export function useAuth(): Auth {
 export function AuthProvider({ children }: PropsWithChildren) {
   const [ready, setReady] = useState(false);
   const [token, setToken] = useState<string | null>(null);
-  const [profileVersion, setProfileVersion] = useState(0);
+  const [user, setUser] = useState<User | null>(null);
   const [server, setServer] = useState(DEFAULT_SERVER);
 
   useEffect(() => {
@@ -59,12 +60,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const session = await request<Session>(target, path, { method: 'POST', body });
     await Promise.all([setItem(TOKEN_KEY, session.token), setItem(SERVER_KEY, target)]);
     setServer(target);
+    setUser(session.user);
     setToken(session.token);
   }, [server]);
 
   const forget = useCallback(async () => {
     await removeItem(TOKEN_KEY);
     setToken(null);
+    setUser(null);
   }, []);
 
   const call = useCallback(
@@ -93,14 +96,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
         await call('/logout', { method: 'POST' }).catch(() => undefined);
         await forget();
       },
-      profileVersion,
+      user,
+      setUser,
       updateProfile: async (form) => {
         const { user } = await call<{ user: User }>('/profile', { method: 'PUT', body: form });
-        setProfileVersion((version) => version + 1);
+        setUser(user);
         return user;
       },
     }),
-    [ready, token, server, profileVersion, call, start, forget],
+    [ready, token, server, user, call, start, forget],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

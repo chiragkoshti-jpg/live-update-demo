@@ -1,6 +1,12 @@
+import type { SiteInspection } from './inspections';
+
 export type User = { id: number; name: string; email: string };
 export type Session = { token: string; user: User };
-export type Dashboard = { user: User; member_since: string; active_devices: number };
+export type Dashboard = {
+  user: User;
+  summary: { total: number; this_week: number; not_safe: number; average_rating: number | null };
+  recent: SiteInspection[];
+};
 export type FieldErrors = Record<string, string>;
 
 const TIMEOUT_MS = 15000;
