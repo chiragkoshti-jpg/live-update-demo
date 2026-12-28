@@ -8,6 +8,7 @@ const paths = {
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6',
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   close: 'M6 6l12 12M18 6L6 18',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM12.5 7.5l4 4',
   chevron: 'M9 6l6 6-6 6',
 };
 

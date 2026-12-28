@@ -105,7 +105,8 @@ In the app, open **Site inspections** from the dashboard or the sidebar.
 
 | What | Where |
 |---|---|
-| Form fields and signature pad | `mobile/src/app/inspections/form.tsx`, `mobile/src/components/signature-pad.tsx` |
+| Form fields | `mobile/src/app/inspections/form.tsx` |
+| Signature picture and the modal to edit it | `mobile/src/components/signature-field.tsx`, `mobile/src/components/signature-pad.tsx` |
 | Add images button and its modal | `mobile/src/components/image-field.tsx` |
 | List with the View PDF button | `mobile/src/app/(drawer)/inspections.tsx` |
 | PDF viewer | `mobile/src/components/pdf-viewer.tsx` |

@@ -6,8 +6,8 @@ import { DateField, TimeField } from '../../components/date-field';
 import { ImageField } from '../../components/image-field';
 import { CheckboxField, RadioField, RatingField, SwitchField } from '../../components/inputs';
 import { SelectField } from '../../components/select-field';
-import { SignaturePad } from '../../components/signature-pad';
-import type { SignaturePadHandle } from '../../components/signature-pad';
+import { SignatureField } from '../../components/signature-field';
+import type { SignatureFieldHandle } from '../../components/signature-field';
 import { Button, Card, Field, Message, Screen } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { INSPECTION_TYPES, PROBLEMS, toIsoDate, toTime, WEATHER } from '../../lib/inspections';
@@ -39,7 +39,7 @@ export default function InspectionFormScreen() {
 function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
   const { call } = useAuth();
   const { busy, error, fields, submit } = useSubmit();
-  const pad = useRef<SignaturePadHandle>(null);
+  const signatureField = useRef<SignatureFieldHandle>(null);
   const [siteName, setSiteName] = useState(inspection?.site_name ?? '');
   const [inspectorName, setInspectorName] = useState(inspection?.inspector_name ?? '');
   const [date, setDate] = useState(inspection?.inspection_date ?? toIsoDate(new Date()));
@@ -58,10 +58,10 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
 
   const save = () =>
     submit(async () => {
-      // Send the signature only when it is new or changed. An empty pad is sent as missing,
+      // Send the signature only when it is new or changed. An empty signature is sent as missing,
       // so the backend answers "Please sign before saving".
       const signatureChanged = strokes !== inspection?.signature_strokes;
-      const signature = signatureChanged && strokes.length > 0 ? await pad.current?.toPng() : '';
+      const signature = signatureChanged && strokes.length > 0 ? await signatureField.current?.toPng() : '';
 
       await call<One>(inspection ? `/site-inspections/${inspection.id}` : '/site-inspections', {
         method: inspection ? 'PUT' : 'POST',
@@ -106,7 +106,7 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
       <SwitchField label="Is the site safe to work on?" value={safe} onChange={setSafe} />
       <Field label="Notes" value={notes} onChangeText={setNotes} error={fields.notes} multiline maxLength={2000} style={{ minHeight: 96, paddingVertical: 12, textAlignVertical: 'top' }} />
       <ImageField label="Images" value={images} onChange={setImages} error={imageError} />
-      <SignaturePad ref={pad} strokes={strokes} onChange={setStrokes} error={fields.signature ?? fields.signature_strokes} />
+      <SignatureField ref={signatureField} strokes={strokes} onChange={setStrokes} error={fields.signature ?? fields.signature_strokes} />
       {error ? <Message kind="error">{error}</Message> : null}
       {hasFieldErrors ? <Message kind="error">Some fields need your attention. Check the messages above.</Message> : null}
       <Button title="Save" busy={busy} onPress={save} />
