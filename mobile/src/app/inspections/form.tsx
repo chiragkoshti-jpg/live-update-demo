@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
 import { DateField, TimeField } from '../../components/date-field';
+import { ImageField } from '../../components/image-field';
 import { CheckboxField, RadioField, RatingField, SwitchField } from '../../components/inputs';
 import { SelectField } from '../../components/select-field';
 import { SignaturePad } from '../../components/signature-pad';
@@ -52,6 +53,7 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
   const [problems, setProblems] = useState<string[]>(inspection?.problems ?? []);
   const [safe, setSafe] = useState(inspection?.safe_to_work ?? true);
   const [notes, setNotes] = useState(inspection?.notes ?? '');
+  const [images, setImages] = useState(inspection?.images ?? []);
   const [strokes, setStrokes] = useState<string[]>(inspection?.signature_strokes ?? []);
 
   const save = () =>
@@ -77,12 +79,15 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
           problems,
           safe_to_work: safe,
           notes: notes.trim(),
+          image_ids: images.map(({ id }) => id),
           ...(signatureChanged ? { signature, signature_strokes: strokes } : {}),
         },
       });
       router.back();
     });
 
+  // A problem with one image comes back as "image_ids.0".
+  const imageError = Object.entries(fields).find(([key]) => key.startsWith('image_ids'))?.[1];
   const hasFieldErrors = Object.keys(fields).length > 0;
 
   return (
@@ -100,6 +105,7 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
       <RatingField label="Site condition" value={rating} onChange={setRating} error={fields.condition_rating} />
       <SwitchField label="Is the site safe to work on?" value={safe} onChange={setSafe} />
       <Field label="Notes" value={notes} onChangeText={setNotes} error={fields.notes} multiline maxLength={2000} style={{ minHeight: 96, paddingVertical: 12, textAlignVertical: 'top' }} />
+      <ImageField label="Images" value={images} onChange={setImages} error={imageError} />
       <SignaturePad ref={pad} strokes={strokes} onChange={setStrokes} error={fields.signature ?? fields.signature_strokes} />
       {error ? <Message kind="error">{error}</Message> : null}
       {hasFieldErrors ? <Message kind="error">Some fields need your attention. Check the messages above.</Message> : null}

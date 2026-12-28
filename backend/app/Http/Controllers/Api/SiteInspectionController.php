@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SiteInspectionRequest;
 use App\Http\Resources\SiteInspectionResource;
+use App\Models\InspectionImage;
 use App\Models\SiteInspection;
 use App\Support\InspectionPdf;
 use Illuminate\Http\Request;
@@ -20,17 +21,17 @@ class SiteInspectionController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         return SiteInspectionResource::collection(
-            $request->user()->siteInspections()->latest('inspection_date')->latest('id')->get(),
+            $request->user()->siteInspections()->with('images')->latest('inspection_date')->latest('id')->get(),
         );
     }
 
     public function store(SiteInspectionRequest $request): SiteInspectionResource
     {
         $inspection = $request->user()->siteInspections()->make([
-            ...Arr::except($request->validated(), 'signature'),
+            ...Arr::except($request->validated(), ['signature', 'image_ids']),
             'signature_file' => $this->saveSignature($request->signaturePng()),
         ]);
-        $this->saveWithPdf($inspection);
+        $this->saveWithPdf($inspection, $request->validated('image_ids'));
 
         return new SiteInspectionResource($inspection);
     }
@@ -43,19 +44,15 @@ class SiteInspectionController extends Controller
     public function update(SiteInspectionRequest $request, string $id): SiteInspectionResource
     {
         $inspection = $request->user()->siteInspections()->findOrFail($id);
-        $inspection->fill(Arr::except($request->validated(), 'signature'));
+        $inspection->fill(Arr::except($request->validated(), ['signature', 'image_ids']));
 
-        $oldFile = null;
+        $oldFiles = [];
         if ($png = $request->signaturePng()) {
-            $oldFile = $inspection->signature_file;
+            $oldFiles[] = $inspection->signature_file;
             $inspection->signature_file = $this->saveSignature($png);
         }
 
-        $this->saveWithPdf($inspection);
-
-        if ($oldFile) {
-            Storage::delete($oldFile);
-        }
+        Storage::delete([...$oldFiles, ...$this->saveWithPdf($inspection, $request->validated('image_ids'))]);
 
         return new SiteInspectionResource($inspection);
     }
@@ -63,20 +60,42 @@ class SiteInspectionController extends Controller
     public function destroy(Request $request, string $id): Response
     {
         $inspection = $request->user()->siteInspections()->findOrFail($id);
+        $files = [$inspection->signature_file, ...$inspection->images->pluck('file')];
         $inspection->delete();
-        Storage::delete($inspection->signature_file);
+        Storage::delete($files);
         InspectionPdf::delete($inspection);
 
         return response()->noContent();
     }
 
-    // Saves nothing if the PDF cannot be made.
-    private function saveWithPdf(SiteInspection $inspection): void
+    /**
+     * Saves nothing if the PDF cannot be made. Returns the files of removed images, to delete afterwards.
+     *
+     * @param  list<int>|null  $imageIds
+     * @return list<string>
+     */
+    private function saveWithPdf(SiteInspection $inspection, ?array $imageIds): array
     {
-        DB::transaction(function () use ($inspection) {
+        return DB::transaction(function () use ($inspection, $imageIds) {
             $inspection->save();
+            $removedFiles = $imageIds === null ? [] : $this->saveImages($inspection, $imageIds);
             InspectionPdf::save($inspection);
+
+            return $removedFiles;
         });
+    }
+
+    /**
+     * @param  list<int>  $imageIds
+     * @return list<string>
+     */
+    private function saveImages(SiteInspection $inspection, array $imageIds): array
+    {
+        $removed = $inspection->images()->whereNotIn('id', $imageIds)->pluck('file', 'id');
+        InspectionImage::whereKey($removed->keys())->delete();
+        InspectionImage::whereKey($imageIds)->update(['site_inspection_id' => $inspection->id]);
+
+        return $removed->values()->all();
     }
 
     private function saveSignature(string $png): string

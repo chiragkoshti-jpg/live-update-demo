@@ -7,6 +7,7 @@ const paths = {
   clipboard: 'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8M8 16h5',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6',
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  close: 'M6 6l12 12M18 6L6 18',
   chevron: 'M9 6l6 6-6 6',
 };
 

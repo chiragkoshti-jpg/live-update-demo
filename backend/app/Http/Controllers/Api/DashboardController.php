@@ -28,7 +28,7 @@ class DashboardController extends Controller
                 'average_rating' => $average === null ? null : round((float) $average, 1),
             ],
             'recent' => SiteInspectionResource::collection(
-                $user->siteInspections()->latest('inspection_date')->latest('id')->limit(3)->get(),
+                $user->siteInspections()->with('images')->latest('inspection_date')->latest('id')->limit(3)->get(),
             ),
         ]);
     }

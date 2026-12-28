@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\InspectionImage;
 use App\Models\SiteInspection;
 use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,6 +38,9 @@ class SiteInspectionRequest extends FormRequest
             'problems.*' => ['string', 'distinct', Rule::in(SiteInspection::PROBLEMS)],
             'safe_to_work' => ['required', 'boolean'],
             'notes' => ['nullable', 'required_if:safe_to_work,false', 'string', 'max:2000'],
+            // All images to keep. Without this field, an edit leaves the images as they are.
+            'image_ids' => ['sometimes', 'array', 'max:'.InspectionImage::MAX_PER_INSPECTION],
+            'image_ids.*' => ['integer', 'distinct', Rule::exists('inspection_images', 'id')->where($this->canUseImage(...))],
             'signature' => [$signature, 'string', $this->isPng(...)],
             'signature_strokes' => [$signature, 'array', 'min:1', 'max:500'],
             'signature_strokes.*' => ['string', 'max:50000', 'regex:/^M[ML0-9. ]+$/'],
@@ -51,6 +56,8 @@ class SiteInspectionRequest extends FormRequest
             'notes.required_if' => 'Explain why the site is not safe to work on.',
             'contact_phone.regex' => 'Enter a valid phone number.',
             'condition_rating.required' => 'Choose a rating from 1 to 5.',
+            'image_ids.max' => 'You can add up to '.InspectionImage::MAX_PER_INSPECTION.' images.',
+            'image_ids.*.exists' => 'One of the images is no longer available. Remove it and add it again.',
             'signature.required' => 'Please sign before saving.',
         ];
     }
@@ -58,6 +65,15 @@ class SiteInspectionRequest extends FormRequest
     public function signaturePng(): ?string
     {
         return $this->has('signature') ? $this->decode($this->input('signature')) : null;
+    }
+
+    // The user's own images that are new or already on this inspection.
+    private function canUseImage(Builder $query): void
+    {
+        $query->where('user_id', $this->user()->id)->where(
+            fn (Builder $query) => $query->whereNull('site_inspection_id')
+                ->orWhere('site_inspection_id', $this->route('site_inspection')),
+        );
     }
 
     private function decode(string $value): ?string

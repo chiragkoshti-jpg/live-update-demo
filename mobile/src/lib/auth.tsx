@@ -1,7 +1,8 @@
+import type { File } from 'expo-file-system';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 
-import { ApiError, normaliseServer, request } from './api';
+import { ApiError, normaliseServer, request, uploadFile } from './api';
 import type { Session, User } from './api';
 import { getItem, removeItem, setItem } from './storage';
 
@@ -20,6 +21,7 @@ type Auth = {
   register: (form: RegisterForm) => Promise<void>;
   logout: () => Promise<void>;
   call: <T>(path: string, options?: RequestOptions) => Promise<T>;
+  upload: <T>(path: string, file: File, field: string) => Promise<T>;
   // Null after a restart, until the dashboard has loaded.
   user: User | null;
   setUser: (user: User) => void;
@@ -70,16 +72,27 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setUser(null);
   }, []);
 
-  const call = useCallback(
-    async <T,>(path: string, options: RequestOptions = {}) => {
+  // Signs out on this phone when the backend no longer accepts the login.
+  const guard = useCallback(
+    async <T,>(reply: Promise<T>) => {
       try {
-        return await request<T>(server, path, { ...options, token });
+        return await reply;
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) await forget();
         throw error;
       }
     },
-    [server, token, forget],
+    [forget],
+  );
+
+  const call = useCallback(
+    <T,>(path: string, options: RequestOptions = {}) => guard(request<T>(server, path, { ...options, token })),
+    [server, token, guard],
+  );
+
+  const upload = useCallback(
+    <T,>(path: string, file: File, field: string) => guard(uploadFile<T>(server, path, file, field, token)),
+    [server, token, guard],
   );
 
   const value = useMemo<Auth>(
@@ -89,6 +102,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       server,
       setServer,
       call,
+      upload,
       login: (email, password) => start('/login', { email, password }),
       register: (form) => start('/register', form),
       logout: async () => {
@@ -104,7 +118,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         return user;
       },
     }),
-    [ready, token, server, user, call, start, forget],
+    [ready, token, server, user, call, upload, start, forget],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

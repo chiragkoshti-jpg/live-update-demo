@@ -36,4 +36,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(SiteInspection::class);
     }
+
+    public function inspectionImages(): HasMany
+    {
+        return $this->hasMany(InspectionImage::class);
+    }
 }

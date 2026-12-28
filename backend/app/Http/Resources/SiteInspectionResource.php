@@ -30,6 +30,7 @@ class SiteInspectionResource extends JsonResource
             'problems' => $this->problems,
             'safe_to_work' => $this->safe_to_work,
             'notes' => $this->notes,
+            'images' => InspectionImageResource::collection($this->images),
             'signature_strokes' => $this->signature_strokes,
             'signature_url' => URL::temporarySignedRoute(
                 'site-inspections.signature', now()->addMinutes(30), ['siteInspection' => $this->id],

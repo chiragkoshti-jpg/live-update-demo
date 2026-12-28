@@ -15,6 +15,10 @@
         .no { color: #B91C1C; font-weight: bold; }
         .signature { margin-top: 28px; page-break-inside: avoid; }
         .signature img { width: 300px; border: 1px solid #D1D5DB; }
+        .images { margin-top: 28px; }
+        .images td { width: 50%; padding: 0 8px 12px 0; border-bottom: none; }
+        .images tr { page-break-inside: avoid; }
+        .images img { width: 300px; border: 1px solid #D1D5DB; }
     </style>
 </head>
 <body>
@@ -38,6 +42,24 @@
         </tr>
         <tr><th>Notes</th><td>{!! $inspection->notes ? nl2br(e($inspection->notes)) : 'None' !!}</td></tr>
     </table>
+
+    @if ($images->isNotEmpty())
+        <div class="images">
+            <p><strong>Images</strong></p>
+            <table>
+                @foreach ($images->chunk(2) as $row)
+                    <tr>
+                        @foreach ($row as $image)
+                            <td><img src="data:image/jpeg;base64,{{ $image }}" alt="Site image"></td>
+                        @endforeach
+                        @if ($row->count() === 1)
+                            <td></td>
+                        @endif
+                    </tr>
+                @endforeach
+            </table>
+        </div>
+    @endif
 
     <div class="signature">
         <p><strong>Signed by {{ $inspection->user->name }}</strong></p>

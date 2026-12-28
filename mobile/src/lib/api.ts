@@ -1,3 +1,6 @@
+import { UploadType } from 'expo-file-system';
+import type { File } from 'expo-file-system';
+
 import type { SiteInspection } from './inspections';
 
 export type User = { id: number; name: string; email: string };
@@ -54,22 +57,42 @@ export async function request<T>(
       throw new ApiError(`Could not reach ${server}. Check the address and that the backend is running.`, 0);
     }
 
-    let data: any = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      throw new ApiError(`${server} did not reply like the demo backend. Check the address.`, response.status);
-    }
-
-    if (!response.ok) {
-      const fields: FieldErrors = {};
-      for (const [key, messages] of Object.entries(data?.errors ?? {})) {
-        fields[key] = (messages as string[])[0];
-      }
-      throw new ApiError(data?.message ?? 'Something went wrong.', response.status, fields);
-    }
-    return data as T;
+    return readReply<T>(server, response.status, text);
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Sends one file as form data. There is no short time limit here, because a photo can take a while.
+export async function uploadFile<T>(server: string, path: string, file: File, field: string, token: string | null): Promise<T> {
+  let reply: { status: number; body: string };
+  try {
+    reply = await file.upload(`${server}/api${path}`, {
+      uploadType: UploadType.MULTIPART,
+      fieldName: field,
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+  } catch (cause) {
+    console.warn('Upload failed', cause);
+    throw new ApiError(`Could not send the file to ${server}. Check that the backend is running and try again.`, 0);
+  }
+  return readReply<T>(server, reply.status, reply.body);
+}
+
+function readReply<T>(server: string, status: number, text: string): T {
+  let data: any = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new ApiError(`${server} did not reply like the demo backend. Check the address.`, status);
+  }
+
+  if (status < 200 || status >= 300) {
+    const fields: FieldErrors = {};
+    for (const [key, messages] of Object.entries(data?.errors ?? {})) {
+      fields[key] = (messages as string[])[0];
+    }
+    throw new ApiError(data?.message ?? 'Something went wrong.', status, fields);
+  }
+  return data as T;
 }

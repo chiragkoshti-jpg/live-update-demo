@@ -2,6 +2,12 @@ export const INSPECTION_TYPES = ['Daily', 'Weekly', 'After an incident'];
 export const PROBLEMS = ['Traffic management', 'Pedestrian routes', 'Hoarding', 'Waste storage', 'Fire safety', 'PPE'];
 export const WEATHER = ['Dry', 'Rain', 'High wind', 'Snow or ice', 'Fog'];
 
+// The backend has the same limit, in backend/app/Models/InspectionImage.php.
+export const MAX_IMAGES = 10;
+
+// The link stops working after 30 minutes, like signature_url below.
+export type InspectionImage = { id: number; url: string };
+
 export type SiteInspection = {
   id: number;
   site_name: string;
@@ -18,6 +24,7 @@ export type SiteInspection = {
   problems: string[];
   safe_to_work: boolean;
   notes: string | null;
+  images: InspectionImage[];
   signature_strokes: string[];
   // This link stops working after 30 minutes. Loading the list again gives a new one.
   signature_url: string;

@@ -106,12 +106,15 @@ In the app, open **Site inspections** from the dashboard or the sidebar.
 | What | Where |
 |---|---|
 | Form fields and signature pad | `mobile/src/app/inspections/form.tsx`, `mobile/src/components/signature-pad.tsx` |
+| Add images button and its modal | `mobile/src/components/image-field.tsx` |
 | List with the View PDF button | `mobile/src/app/(drawer)/inspections.tsx` |
 | PDF viewer | `mobile/src/components/pdf-viewer.tsx` |
 | API | `backend/app/Http/Controllers/Api/SiteInspectionController.php` |
 | PDF layout | `backend/resources/views/pdf/site-inspection.blade.php` |
 
 **Signature.** The app sends the signature as a PNG image, and the backend saves it in `backend/storage/app/private/signatures`. It also sends the drawn lines, so **Edit** can open the old signature and change it. A backend that keeps only the image can still show it, but the user would have to sign again to change it.
+
+**Images.** Each image is uploaded as soon as the user picks it, and saving the inspection sends the ids of the images to keep. The backend makes each one smaller and saves it in `backend/storage/app/private/inspection-images`. Images that were never saved with an inspection are deleted after a day, at that user's next upload. PHP allows only 2 MB per upload by default, so `php artisan serve` also loads `backend/php/uploads.ini`. On a real server, put those settings in its `php.ini`.
 
 **PDF.** The backend makes the PDF each time an inspection is saved and keeps it in `backend/public/pdfs`. `GET /api/site-inspections` returns its `pdf_url`, and the app opens that link in the viewer. Anyone with the link can open the PDF without logging in, so each file name is random. For real customer data, use private storage with expiring links instead.
 

@@ -18,6 +18,7 @@ class InspectionPdf
         Storage::disk('pdfs')->put($file, Pdf::loadView('pdf.site-inspection', [
             'inspection' => $inspection,
             'signature' => base64_encode(Storage::get($inspection->signature_file)),
+            'images' => $inspection->images()->pluck('file')->map(fn (string $file) => base64_encode(Storage::get($file))),
         ])->output());
 
         if ($inspection->pdf_file !== $file) {

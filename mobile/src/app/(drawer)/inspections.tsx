@@ -74,6 +74,7 @@ export default function Inspections() {
           {item.weather ? <Body>Weather: {item.weather.toLowerCase()}</Body> : null}
           {item.condition_rating ? <Body>Site condition: {item.condition_rating} out of 5</Body> : null}
           <Body>Problems: {item.problems.length ? item.problems.join(', ') : 'none'}</Body>
+          {item.images.length ? <Body>Images: {item.images.length}</Body> : null}
           <Image
             accessibilityLabel={`Signature for ${item.site_name}`}
             source={{ uri: item.signature_url }}
