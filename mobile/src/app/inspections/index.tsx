@@ -71,8 +71,11 @@ export default function Inspections() {
             </Text>
           </View>
           <Body>
-            {showDate(item.inspection_date)}, {item.inspection_type.toLowerCase()}
+            {showDate(item.inspection_date)}
+            {item.inspection_time ? ` at ${item.inspection_time}` : ''}, {item.inspection_type.toLowerCase()}
           </Body>
+          {item.weather ? <Body>Weather: {item.weather.toLowerCase()}</Body> : null}
+          {item.condition_rating ? <Body>Site condition: {item.condition_rating} out of 5</Body> : null}
           <Body>Problems: {item.problems.length ? item.problems.join(', ') : 'none'}</Body>
           <Image
             accessibilityLabel={`Signature for ${item.site_name}`}

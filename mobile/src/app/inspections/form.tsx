@@ -2,13 +2,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
-import { DateField } from '../../components/date-field';
-import { CheckboxField, RadioField, SwitchField } from '../../components/inputs';
+import { DateField, TimeField } from '../../components/date-field';
+import { CheckboxField, RadioField, RatingField, SwitchField } from '../../components/inputs';
+import { SelectField } from '../../components/select-field';
 import { SignaturePad } from '../../components/signature-pad';
 import type { SignaturePadHandle } from '../../components/signature-pad';
 import { Button, Card, Field, Message, Screen } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
-import { INSPECTION_TYPES, PROBLEMS, toIsoDate } from '../../lib/inspections';
+import { INSPECTION_TYPES, PROBLEMS, toIsoDate, toTime, WEATHER } from '../../lib/inspections';
 import type { One, SiteInspection } from '../../lib/inspections';
 import { useSubmit } from '../../lib/use-submit';
 
@@ -40,7 +41,12 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
   const pad = useRef<SignaturePadHandle>(null);
   const [siteName, setSiteName] = useState(inspection?.site_name ?? '');
   const [date, setDate] = useState(inspection?.inspection_date ?? toIsoDate(new Date()));
+  const [time, setTime] = useState(inspection?.inspection_time ?? toTime(new Date()));
   const [type, setType] = useState(inspection?.inspection_type ?? INSPECTION_TYPES[0]);
+  const [weather, setWeather] = useState(inspection?.weather ?? '');
+  const [managerEmail, setManagerEmail] = useState(inspection?.manager_email ?? '');
+  const [phone, setPhone] = useState(inspection?.contact_phone ?? '');
+  const [rating, setRating] = useState(inspection?.condition_rating ?? 0);
   const [workers, setWorkers] = useState(inspection ? String(inspection.workers_on_site) : '');
   const [problems, setProblems] = useState<string[]>(inspection?.problems ?? []);
   const [safe, setSafe] = useState(inspection?.safe_to_work ?? true);
@@ -59,7 +65,12 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
         body: {
           site_name: siteName.trim(),
           inspection_date: date,
+          inspection_time: time,
           inspection_type: type,
+          weather,
+          manager_email: managerEmail.trim(),
+          contact_phone: phone.trim(),
+          condition_rating: rating || null,
           workers_on_site: workers.trim(),
           problems,
           safe_to_work: safe,
@@ -76,9 +87,14 @@ function InspectionForm({ inspection }: { inspection: SiteInspection | null }) {
     <Card>
       <Field label="Site name" value={siteName} onChangeText={setSiteName} error={fields.site_name} placeholder="Victoria Street" autoCapitalize="words" maxLength={100} />
       <DateField label="Date of inspection" value={date} onChange={setDate} error={fields.inspection_date} />
+      <TimeField label="Time of inspection" value={time} onChange={setTime} error={fields.inspection_time} />
       <RadioField label="Type of inspection" options={INSPECTION_TYPES} value={type} onChange={setType} error={fields.inspection_type} />
+      <SelectField label="Weather" options={WEATHER} value={weather} onChange={setWeather} error={fields.weather} />
+      <Field label="Site manager email" value={managerEmail} onChangeText={setManagerEmail} error={fields.manager_email} placeholder="manager@example.com" autoCapitalize="none" autoCorrect={false} inputMode="email" maxLength={255} />
+      <Field label="Contact phone" value={phone} onChangeText={setPhone} error={fields.contact_phone} placeholder="+44 20 7946 0000" inputMode="tel" maxLength={20} />
       <Field label="Workers on site" value={workers} onChangeText={setWorkers} error={fields.workers_on_site} inputMode="numeric" maxLength={5} />
       <CheckboxField label="Problems found" options={PROBLEMS} value={problems} onChange={setProblems} error={fields.problems} />
+      <RatingField label="Site condition" value={rating} onChange={setRating} error={fields.condition_rating} />
       <SwitchField label="Is the site safe to work on?" value={safe} onChange={setSafe} />
       <Field label="Notes" value={notes} onChangeText={setNotes} error={fields.notes} multiline maxLength={2000} style={{ minHeight: 96, paddingVertical: 12, textAlignVertical: 'top' }} />
       <SignaturePad ref={pad} strokes={strokes} onChange={setStrokes} error={fields.signature ?? fields.signature_strokes} />

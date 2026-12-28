@@ -24,8 +24,13 @@ class SiteInspectionRequest extends FormRequest
             'site_name' => ['required', 'string', 'max:100'],
             // "tomorrow" allows for phones in a time zone ahead of the server.
             'inspection_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:tomorrow'],
+            'inspection_time' => ['required', 'date_format:H:i'],
             'inspection_type' => ['required', Rule::in(SiteInspection::TYPES)],
             'workers_on_site' => ['required', 'integer', 'min:0', 'max:99999'],
+            'weather' => ['required', Rule::in(SiteInspection::WEATHER)],
+            'manager_email' => ['required', 'email', 'max:255'],
+            'contact_phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]{7,}$/'],
+            'condition_rating' => ['required', 'integer', 'between:1,5'],
             'problems' => ['present', 'array'],
             'problems.*' => ['string', 'distinct', Rule::in(SiteInspection::PROBLEMS)],
             'safe_to_work' => ['required', 'boolean'],
@@ -43,6 +48,8 @@ class SiteInspectionRequest extends FormRequest
     {
         return [
             'notes.required_if' => 'Explain why the site is not safe to work on.',
+            'contact_phone.regex' => 'Enter a valid phone number.',
+            'condition_rating.required' => 'Choose a rating from 1 to 5.',
             'signature.required' => 'Please sign before saving.',
         ];
     }

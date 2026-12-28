@@ -9,7 +9,7 @@
         h1 { font-size: 22px; margin: 0 0 4px; }
         .sub { color: #4B5563; margin: 0 0 24px; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid #D1D5DB; }
+        th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #D1D5DB; }
         th { width: 34%; font-weight: bold; }
         .yes { color: #166534; font-weight: bold; }
         .no { color: #B91C1C; font-weight: bold; }
@@ -23,10 +23,14 @@
 
     <table>
         <tr><th>Site name</th><td>{{ $inspection->site_name }}</td></tr>
-        <tr><th>Date</th><td>{{ $inspection->inspection_date->format('d M Y') }}</td></tr>
+        <tr><th>Date and time</th><td>{{ $inspection->inspection_date->format('d M Y') }}{{ $inspection->inspection_time ? ', '.$inspection->inspection_time : '' }}</td></tr>
         <tr><th>Type of inspection</th><td>{{ $inspection->inspection_type }}</td></tr>
+        <tr><th>Weather</th><td>{{ $inspection->weather ?? 'Not recorded' }}</td></tr>
+        <tr><th>Site manager email</th><td>{{ $inspection->manager_email ?? 'Not recorded' }}</td></tr>
+        <tr><th>Contact phone</th><td>{{ $inspection->contact_phone ?? 'Not recorded' }}</td></tr>
         <tr><th>Workers on site</th><td>{{ number_format($inspection->workers_on_site) }}</td></tr>
         <tr><th>Problems found</th><td>{{ $inspection->problems ? implode(', ', $inspection->problems) : 'None' }}</td></tr>
+        <tr><th>Site condition</th><td>{{ $inspection->condition_rating ? $inspection->condition_rating.' out of 5' : 'Not recorded' }}</td></tr>
         <tr>
             <th>Safe to work</th>
             <td class="{{ $inspection->safe_to_work ? 'yes' : 'no' }}">{{ $inspection->safe_to_work ? 'Yes' : 'No' }}</td>

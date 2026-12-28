@@ -66,6 +66,31 @@ export function SwitchField({ label, value, onChange }: { label: string; value: 
   );
 }
 
+// A score from 1 (poor) to 5 (excellent). 0 means not chosen yet.
+export function RatingField({ label, value, onChange, error }: { label: string; value: number; onChange: (value: number) => void; error?: string }) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.group}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.stars}>
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Pressable
+            key={star}
+            accessibilityRole="radio"
+            accessibilityLabel={`${star} out of 5`}
+            accessibilityState={{ checked: star === value }}
+            aria-checked={star === value}
+            onPress={() => onChange(star)}
+            style={styles.star}>
+            <Text style={[styles.starText, star <= value && styles.starOn]}>★</Text>
+          </Pressable>
+        ))}
+        <Text style={styles.optionText}>{value ? `${value} out of 5` : 'Not rated'}</Text>
+      </View>
+      {error ? <Message kind="error">{error}</Message> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   group: { gap: 4 },
   label: { fontSize: 15, fontWeight: '600', color: colors.text },
@@ -85,6 +110,10 @@ const styles = StyleSheet.create({
   tick: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap' },
   column: { width: '50%' },
+  stars: { flexDirection: 'row', alignItems: 'center' },
+  star: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
+  starText: { fontSize: 32, lineHeight: 40, color: '#9CA3AF' },
+  starOn: { color: '#B45309' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   switchValue: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

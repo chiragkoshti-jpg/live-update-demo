@@ -19,11 +19,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('site-inspections', SiteInspectionController::class);
 });
 
-// The app opens these links without a login token. The signature in the link proves
-// that the backend made it, and each link stops working after 30 minutes.
+// The app opens this link without a login token. The signature in the link proves
+// that the backend made it, and it stops working after 30 minutes.
 Route::middleware('signed')->group(function () {
     Route::get('/site-inspections/{siteInspection}/signature', [SiteInspectionFileController::class, 'signature'])
         ->name('site-inspections.signature');
-    Route::get('/site-inspections/{siteInspection}/pdf', [SiteInspectionFileController::class, 'pdf'])
-        ->name('site-inspections.pdf');
 });

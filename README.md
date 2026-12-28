@@ -113,7 +113,9 @@ In the app, open **Site inspections** from the dashboard.
 
 **Signature.** The app sends the signature as a PNG image, and the backend saves it in `backend/storage/app/private/signatures`. It also sends the drawn lines, so **Edit** can open the old signature and change it. A backend that keeps only the image can still show it, but the user would have to sign again to change it.
 
-**PDF.** `GET /api/site-inspections` returns a `pdf_url` for each inspection, and the app opens that link in the viewer. The link works without a login for 30 minutes. Refreshing the list gives new links.
+**PDF.** The backend makes the PDF each time an inspection is saved and keeps it in `backend/public/pdfs`. `GET /api/site-inspections` returns its `pdf_url`, and the app opens that link in the viewer. Anyone with the link can open the PDF without logging in, so each file name is random. For real customer data, use private storage with expiring links instead.
+
+**Get the latest version.** After pulling new code, run `composer install` and `php artisan migrate --force` in `backend`, then publish the app change with `eas update` as in step 4. Do both together: the new backend requires fields that the old screens don't have.
 
 The choices in the form are listed twice, in `mobile/src/lib/inspections.ts` and `backend/app/Models/SiteInspection.php`. Change both together.
 

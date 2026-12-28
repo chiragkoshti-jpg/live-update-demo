@@ -1,17 +1,24 @@
 export const INSPECTION_TYPES = ['Daily', 'Weekly', 'After an incident'];
 export const PROBLEMS = ['Traffic management', 'Pedestrian routes', 'Hoarding', 'Waste storage', 'Fire safety', 'PPE'];
+export const WEATHER = ['Dry', 'Rain', 'High wind', 'Snow or ice', 'Fog'];
 
 export type SiteInspection = {
   id: number;
   site_name: string;
   inspection_date: string; // YYYY-MM-DD
   inspection_type: string;
+  // These five are null for inspections saved before the fields were added.
+  inspection_time: string | null; // HH:MM
+  weather: string | null;
+  manager_email: string | null;
+  contact_phone: string | null;
+  condition_rating: number | null; // 1 to 5
   workers_on_site: number;
   problems: string[];
   safe_to_work: boolean;
   notes: string | null;
   signature_strokes: string[];
-  // Both links stop working after 30 minutes. Loading the list again gives new ones.
+  // This link stops working after 30 minutes. Loading the list again gives a new one.
   signature_url: string;
   pdf_url: string;
 };
@@ -29,6 +36,10 @@ export function toIsoDate(date: Date): string {
 export function fromIsoDate(value: string): Date {
   const [year, month, day] = value.split('-').map(Number);
   return new Date(year, month - 1, day);
+}
+
+export function toTime(date: Date): string {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function showDate(value: string): string {

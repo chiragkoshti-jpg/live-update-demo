@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ class SiteInspectionTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
+        Storage::fake('pdfs');
     }
 
     /**
@@ -26,6 +28,8 @@ class SiteInspectionTest extends TestCase
         return [
             'site_name' => 'Victoria Street', 'inspection_date' => now()->toDateString(), 'inspection_type' => 'Daily',
             'workers_on_site' => 24, 'problems' => ['Hoarding', 'Waste storage'], 'safe_to_work' => true, 'notes' => null,
+            'inspection_time' => '09:30', 'weather' => 'Rain', 'manager_email' => 'manager@example.com',
+            'contact_phone' => '+44 20 7946 0000', 'condition_rating' => 4,
             'signature' => base64_encode($this->png()), 'signature_strokes' => ['M10 10 L20.5 30'],
             ...$changes,
         ];
@@ -53,8 +57,9 @@ class SiteInspectionTest extends TestCase
         $inspection = $this->getJson('/api/site-inspections')->assertOk()->assertJsonCount(1, 'data')->json('data.0');
 
         $this->assertSame($this->png(), $this->get($inspection['signature_url'])->assertOk()->streamedContent());
-        $pdf = $this->get($inspection['pdf_url'])->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertSame('Rain', $inspection['weather']);
+        $file = Str::after($inspection['pdf_url'], url('pdfs').'/');
+        $this->assertStringStartsWith('%PDF', Storage::disk('pdfs')->get($file));
     }
 
     public function test_the_links_need_a_valid_signature_and_expire(): void
@@ -62,9 +67,8 @@ class SiteInspectionTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
         $inspection = $this->postJson('/api/site-inspections', $this->form())->json('data');
 
-        $this->get("/api/site-inspections/{$inspection['id']}/pdf")->assertForbidden();
+        $this->get("/api/site-inspections/{$inspection['id']}/signature")->assertForbidden();
         $this->travel(31)->minutes();
-        $this->get($inspection['pdf_url'])->assertForbidden();
         $this->get($inspection['signature_url'])->assertForbidden();
     }
 
@@ -83,6 +87,7 @@ class SiteInspectionTest extends TestCase
             'signature' => base64_encode($this->png(40)), 'signature_strokes' => ['M1 1 L2 2'],
         ]))->assertOk()->assertJsonPath('data.signature_strokes', ['M1 1 L2 2'])->json('data');
         $this->assertCount(1, Storage::files('signatures'));
+        $this->assertCount(1, Storage::disk('pdfs')->allFiles());
         $this->assertSame($this->png(40), $this->get($inspection['signature_url'])->streamedContent());
     }
 
@@ -103,10 +108,12 @@ class SiteInspectionTest extends TestCase
             'site_name', 'inspection_date', 'inspection_type', 'workers_on_site', 'problems', 'safe_to_work', 'signature', 'signature_strokes',
         ]);
         $this->postJson('/api/site-inspections', $this->form([
-            'inspection_type' => 'Other', 'workers_on_site' => -1, 'problems' => ['Radio'], 'safe_to_work' => false,
+            'inspection_type' => 'Other', 'inspection_time' => '25:00', 'weather' => 'Hot', 'manager_email' => 'no',
+            'contact_phone' => 'call me', 'condition_rating' => 6, 'workers_on_site' => -1, 'problems' => ['Radio'], 'safe_to_work' => false,
             'signature' => base64_encode('<svg></svg>'), 'signature_strokes' => ['<script>'],
         ]))->assertUnprocessable()->assertJsonValidationErrors([
-            'inspection_type', 'workers_on_site', 'problems.0', 'notes', 'signature', 'signature_strokes.0',
+            'inspection_type', 'inspection_time', 'weather', 'manager_email', 'contact_phone', 'condition_rating',
+            'workers_on_site', 'problems.0', 'notes', 'signature', 'signature_strokes.0',
         ]);
         $this->assertDatabaseCount('site_inspections', 0);
     }
@@ -119,6 +126,7 @@ class SiteInspectionTest extends TestCase
         $this->deleteJson("/api/site-inspections/$id")->assertNoContent();
         $this->assertDatabaseCount('site_inspections', 0);
         $this->assertSame([], Storage::files('signatures'));
+        $this->assertSame([], Storage::disk('pdfs')->allFiles());
     }
 
     public function test_users_cannot_reach_each_others_inspections(): void

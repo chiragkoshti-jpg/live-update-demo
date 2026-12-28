@@ -14,7 +14,7 @@ export function PdfViewer({ url }: { url: string }) {
     let open = true;
     File.downloadFileAsync(url, new File(Paths.cache, 'site-inspection.pdf'), { idempotent: true })
       .then((downloaded) => open && setFile(downloaded.uri))
-      .catch(() => open && setError('Could not load the PDF. Go back, pull down to refresh the list, and try again.'));
+      .catch(() => open && setError('Could not load the PDF. Go back and try again.'));
     return () => {
       open = false;
     };
