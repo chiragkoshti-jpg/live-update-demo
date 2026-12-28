@@ -33,7 +33,8 @@ export function UpdatePanel() {
       }
       await Updates.reloadAsync();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The update check failed.');
+      console.warn('Update check failed', cause);
+      setError('Could not get the update. Check your internet connection and try again.');
     } finally {
       setBusy(false);
     }
